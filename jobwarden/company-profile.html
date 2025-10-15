@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Profile | Job Warden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === CSS VARIABLES FOR EASY THEME CUSTOMIZATION === */
+        :root {
+            /* Colors */
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            
+            /* Company Colors */
+            --google-blue: #1a73e8;
+            --google-red: #ea4335;
+            --microsoft-blue: #0078d4;
+            --microsoft-green: #107c10;
+            --apple-black: #000000;
+            --apple-gray: #86868b;
+            --amazon-orange: #ff9900;
+            --amazon-blue: #146eb4;
+            --meta-blue: #1877f2;
+            --netflix-red: #e50914;
+            
+            /* Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 20px;
+            --radius-xl: 50px;
+            
+            /* Transitions */
+            --transition-fast: 0.3s ease;
+            --transition-normal: 0.4s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        /* === BASE STYLES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* === CUSTOM CURSOR === */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width var(--transition-fast), height var(--transition-fast);
+            background: transparent;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease-out;
+        }
+
+        .cursor.hover {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* === NAVIGATION === */
+        .glass-navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: var(--space-md) 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: all var(--transition-fast);
+        }
+
+        .glass-navbar.scrolled {
+            padding: var(--space-sm) 5%;
+            box-shadow: var(--shadow);
+        }
+
+        .magnetic-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .magnetic-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-lg);
+            align-items: center;
+        }
+
+        .magnetic-btn {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-weight: 500;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .magnetic-btn:hover::before {
+            left: 100%;
+        }
+
+        .magnetic-btn:hover {
+            color: var(--primary);
+        }
+
+        .magnetic-login, .magnetic-signup {
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-xl);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .magnetic-login {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+        }
+
+        .magnetic-signup {
+            background: var(--primary);
+            border: none;
+            color: white;
+        }
+
+        .magnetic-login:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .magnetic-signup:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        /* === COMPANY SELECTION === */
+        .company-selection {
+            padding: var(--space-md);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-lg);
+        }
+
+        .selection-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            text-align: center;
+        }
+
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+        }
+
+        .company-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .company-option:hover::before {
+            opacity: 0.1;
+        }
+
+        .company-option.active {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .company-option.active::before {
+            opacity: 0.2;
+        }
+
+        .company-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 auto var(--space-sm);
+            transition: all var(--transition-normal);
+        }
+
+        .company-option:hover .company-icon {
+            transform: scale(1.1);
+        }
+
+        .company-name {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            position: relative;
+        }
+
+        .company-role-count {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* Company-specific colors */
+        .company-google { background: linear-gradient(135deg, var(--google-blue), var(--google-red)); color: white; }
+        .company-microsoft { background: linear-gradient(135deg, var(--microsoft-blue), var(--microsoft-green)); color: white; }
+        .company-apple { background: linear-gradient(135deg, var(--apple-black), var(--apple-gray)); color: white; }
+        .company-amazon { background: linear-gradient(135deg, var(--amazon-orange), var(--amazon-blue)); color: white; }
+        .company-meta { background: var(--meta-blue); color: white; }
+        .company-netflix { background: var(--netflix-red); color: white; }
+
+        /* === MAIN CONTENT AREA === */
+        .company-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8rem 2rem 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === COMPANY HERO SECTION === */
+        .company-hero {
+            position: relative;
+            margin-bottom: var(--space-xl);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            min-height: 400px;
+            display: flex;
+            align-items: flex-end;
+            transition: all var(--transition-normal);
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+            transition: all var(--transition-normal);
+        }
+
+        .company-header {
+            position: relative;
+            z-index: 2;
+            padding: var(--space-xl);
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+        }
+
+        .company-logo-scale {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .text-glow {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+            background: linear-gradient(135deg, #ffffff, #e0f2fe);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .company-tagline {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: var(--space-md);
+            font-weight: 500;
+        }
+
+        .company-stats {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .stat-badge:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* === COMPANY CONTENT === */
+        .company-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        /* === MATCH VISUALIZATION === */
+        .match-visualization {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-lg);
+            text-align: center;
+        }
+
+        .compatibility-ring {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto var(--space-md);
+            position: relative;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: ringGrow 1s ease-out;
+        }
+
+        @keyframes ringGrow {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .compatibility-ring::before {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background: var(--dark);
+            border-radius: 50%;
+        }
+
+        .match-percent {
+            position: relative;
+            z-index: 2;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .skill-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .skill-bar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .skill-name {
+            min-width: 120px;
+            text-align: left;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .skill-progress {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .skill-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .skill-percent {
+            min-width: 40px;
+            text-align: right;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        /* === ROLES SECTION === */
+        .roles-section {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+            background: linear-gradient(135deg, var(--light), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .role-cards {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1));
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .role-card:hover::before {
+            opacity: 1;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .role-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+
+        .role-salary {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-xl);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .role-tags {
+            display: flex;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            transition: all var(--transition-fast);
+        }
+
+        .tag.match-high {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .tag:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .apply-btn {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .apply-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* === SIDEBAR CONTENT === */
+        .sidebar-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        .company-details {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .detail-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .detail-content h4 {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+
+        .detail-content p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* === GALLERY SECTION === */
+        .gallery-section {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .gallery-item::before {
+            content: '+';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: var(--light);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+            z-index: 2;
+        }
+
+        .gallery-item:hover::before {
+            opacity: 1;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.3), rgba(16, 185, 129, 0.3));
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .gallery-item:hover::after {
+            opacity: 1;
+        }
+
+        /* === CULTURE SECTION === */
+        .culture-section {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .culture-item {
+            text-align: center;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .culture-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .culture-icon {
+            font-size: 2.5rem;
+            margin-bottom: var(--space-sm);
+            display: block;
+        }
+
+        .culture-item h4 {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+        }
+
+        .culture-item p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* === FOOTER === */
+        .glass-footer {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
+            padding: var(--space-xl) 5%;
+            margin-top: var(--space-xl);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-lg);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .footer-section h4 {
+            margin-bottom: var(--space-sm);
+            font-size: 1.2rem;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--light);
+            text-decoration: none;
+            margin-bottom: var(--space-xs);
+            opacity: 0.8;
+            transition: opacity var(--transition-fast);
+        }
+
+        .footer-section a:hover {
+            opacity: 1;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: var(--space-xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--glass-border);
+            opacity: 0.7;
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 1024px) {
+            .company-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-content {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .company-container {
+                padding: 6rem 1rem 1rem;
+            }
+
+            .text-glow {
+                font-size: 2.5rem;
+            }
+
+            .company-stats {
+                gap: var(--space-sm);
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .culture-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .company-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* === FUTURE ENHANCEMENTS AREA === */
+        /* Add new styles below this comment for future features */
+        /* This area is reserved for additional components and features */
+
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Navigation -->
+    <nav class="glass-navbar">
+        <a href="index.html" class="magnetic-logo">
+            <i class="fas fa-shield-alt"></i> JOB WARDEN
+        </a>
+        <div class="nav-links">
+            <a href="dashboard.html" class="magnetic-btn">Dashboard</a>
+            <a href="company-profile.html" class="magnetic-btn">Find Jobs</a>
+            <a href="consultancy.html" class="magnetic-btn">Consultancy</a>
+            <a href="gossip.html" class="magnetic-btn">Gossip</a>
+            <a href="login.html" class="magnetic-login">Login</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="company-container">
+        <!-- Company Selection -->
+        <section class="company-selection">
+            <h3 class="selection-title">Choose a Company to Explore</h3>
+            <div class="company-grid">
+                <div class="company-option active" data-company="google">
+                    <div class="company-icon company-google">G</div>
+                    <div class="company-name">Google</div>
+                    <div class="company-role-count">15 open roles</div>
+                </div>
+                <div class="company-option" data-company="microsoft">
+                    <div class="company-icon company-microsoft">M</div>
+                    <div class="company-name">Microsoft</div>
+                    <div class="company-role-count">12 open roles</div>
+                </div>
+                <div class="company-option" data-company="apple">
+                    <div class="company-icon company-apple">A</div>
+                    <div class="company-name">Apple</div>
+                    <div class="company-role-count">8 open roles</div>
+                </div>
+                <div class="company-option" data-company="amazon">
+                    <div class="company-icon company-amazon">A</div>
+                    <div class="company-name">Amazon</div>
+                    <div class="company-role-count">18 open roles</div>
+                </div>
+                <div class="company-option" data-company="meta">
+                    <div class="company-icon company-meta">f</div>
+                    <div class="company-name">Meta</div>
+                    <div class="company-role-count">10 open roles</div>
+                </div>
+                <div class="company-option" data-company="netflix">
+                    <div class="company-icon company-netflix">N</div>
+                    <div class="company-name">Netflix</div>
+                    <div class="company-role-count">6 open roles</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Hero Section -->
+        <section class="company-hero" id="companyHero">
+            <div class="hero-overlay" id="heroOverlay"></div>
+            <div class="company-header">
+                <div class="company-logo-scale" id="companyLogo">G</div>
+                <h1 class="text-glow" id="companyName">Google</h1>
+                <p class="company-tagline" id="companyTagline">Organize the world's information and make it universally accessible and useful</p>
+                <div class="company-stats">
+                    <div class="stat-badge">
+                        <i class="fas fa-star"></i> <span id="companyRating">4.8</span> Rating
+                    </div>
+                    <div class="stat-badge">
+                        <i class="fas fa-map-marker-alt"></i> <span id="companyLocation">Mountain View, CA</span>
+                    </div>
+                    <div class="stat-badge">
+                        <i class="fas fa-users"></i> <span id="companyEmployees">1,200+</span> Employees
+                    </div>
+                    <div class="stat-badge">
+                        <i class="fas fa-briefcase"></i> <span id="companyRoles">15</span> Open Roles
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Content -->
+        <div class="company-content">
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Match Visualization -->
+                <div class="match-visualization">
+                    <h3 class="section-title">Your Compatibility</h3>
+                    <div class="compatibility-ring" id="compatibilityRing">
+                        <span class="match-percent" id="matchPercent">92%</span>
+                    </div>
+                    <div class="skill-breakdown" id="skillBreakdown">
+                        <!-- Skills will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Open Roles -->
+                <div class="roles-section">
+                    <h3 class="section-title">Open Positions</h3>
+                    <div class="role-cards" id="roleCards">
+                        <!-- Roles will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Company Culture -->
+                <div class="culture-section">
+                    <h3 class="section-title">Company Culture</h3>
+                    <div class="culture-grid" id="cultureGrid">
+                        <!-- Culture items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Content -->
+            <div class="sidebar-content">
+                <!-- Company Details -->
+                <div class="company-details">
+                    <h3 class="section-title">Company Details</h3>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h4>Industry</h4>
+                            <p id="companyIndustry">Technology • Internet Services • Artificial Intelligence</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h4>Founded</h4>
+                            <p id="companyFounded">1998 • 26 years in operation</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-globe"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h4>Global Presence</h4>
+                            <p id="companyGlobal">70+ offices worldwide • 150+ countries served</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="detail-content">
+                            <h4>Employee Benefits</h4>
+                            <p id="companyBenefits">Comprehensive health insurance, 401(k) matching, parental leave, wellness programs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Office Gallery -->
+                <div class="gallery-section">
+                    <h3 class="section-title">Work Environment</h3>
+                    <div class="gallery-grid">
+                        <div class="gallery-item"></div>
+                        <div class="gallery-item"></div>
+                        <div class="gallery-item"></div>
+                        <div class="gallery-item"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Job Warden</h4>
+                <p>Making career transparency the new standard</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="company-profile.html">Find Jobs</a>
+                <a href="consultancy.html">Consultancy</a>
+                <a href="gossip.html">Gossip</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="#">Help Center</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Job Warden. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Application Modal -->
+    <div class="modal-overlay" id="applicationModal">
+        <div class="post-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Apply to <span id="modalCompanyName">Google</span></h3>
+                <button class="close-modal" id="closeApplicationModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="applicationForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" class="form-input" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Position</label>
+                    <select class="form-select" id="positionSelect" required>
+                        <option value="">Select a position</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cover Letter</label>
+                    <textarea class="form-textarea" placeholder="Why are you interested in this position?" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Resume Upload</label>
+                    <input type="file" class="form-input" accept=".pdf,.doc,.docx">
+                </div>
+                <button type="submit" class="submit-post-btn">
+                    <i class="fas fa-paper-plane"></i> Submit Application
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // === COMPANY DATA ===
+        const companies = {
+            google: {
+                name: "Google",
+                logo: "G",
+                tagline: "Organize the world's information and make it universally accessible and useful",
+                rating: "4.8",
+                location: "Mountain View, CA",
+                employees: "1,200+",
+                roles: "15",
+                industry: "Technology • Internet Services • Artificial Intelligence",
+                founded: "1998 • 26 years in operation",
+                global: "70+ offices worldwide • 150+ countries served",
+                benefits: "Comprehensive health insurance, 401(k) matching, parental leave, wellness programs",
+                heroGradient: "linear-gradient(135deg, #1a73e8, #ea4335)",
+                compatibility: 92,
+                skills: [
+                    { name: "Figma & Design Tools", percent: 95 },
+                    { name: "UX Research", percent: 88 },
+                    { name: "Prototyping", percent: 92 },
+                    { name: "User Testing", percent: 85 }
+                ],
+                roles: [
+                    {
+                        title: "Senior UX Designer",
+                        team: "Design Team • Full-time • Senior Level",
+                        salary: "$120K - $150K",
+                        tags: ["95% Match", "Remote Possible", "Flexible Hours", "Stock Options"],
+                        description: "Lead design initiatives for core Google products, working closely with engineering and product teams to create exceptional user experiences."
+                    },
+                    {
+                        title: "Product Designer",
+                        team: "Product Team • Full-time • Mid Level",
+                        salary: "$90K - $120K",
+                        tags: ["88% Match", "On-site", "Health Benefits", "Career Growth"],
+                        description: "Design and prototype new features for Google's product suite, focusing on user-centered design principles and data-driven decisions."
+                    },
+                    {
+                        title: "UX Researcher",
+                        team: "Research Team • Full-time • Senior Level",
+                        salary: "$110K - $140K",
+                        tags: ["82% Match", "Hybrid", "Research Focus", "Learning Budget"],
+                        description: "Conduct user research studies and translate insights into actionable design recommendations for product teams across Google."
+                    }
+                ],
+                culture: [
+                    { icon: "🚀", title: "Innovation First", description: "We encourage experimentation and support bold ideas that push boundaries." },
+                    { icon: "🤝", title: "Collaborative Spirit", description: "Cross-functional teamwork is at the heart of everything we build together." },
+                    { icon: "🌍", title: "Global Impact", description: "Our work touches billions of users worldwide - we build with purpose." },
+                    { icon: "💡", title: "Continuous Learning", description: "We invest in your growth with extensive learning and development programs." }
+                ]
+            },
+            microsoft: {
+                name: "Microsoft",
+                logo: "M",
+                tagline: "Empower every person and every organization on the planet to achieve more",
+                rating: "4.6",
+                location: "Redmond, WA",
+                employees: "1,800+",
+                roles: "12",
+                industry: "Technology • Software • Cloud Computing",
+                founded: "1975 • 49 years in operation",
+                global: "100+ offices worldwide • 190+ countries served",
+                benefits: "Health insurance, stock awards, retirement plan, professional development",
+                heroGradient: "linear-gradient(135deg, #0078d4, #107c10)",
+                compatibility: 85,
+                skills: [
+                    { name: "Design Systems", percent: 88 },
+                    { name: "Figma", percent: 92 },
+                    { name: "Accessibility", percent: 90 },
+                    { name: "Collaboration", percent: 87 }
+                ],
+                roles: [
+                    {
+                        title: "Senior Product Designer",
+                        team: "Product Team • Full-time • Senior Level",
+                        salary: "$115K - $145K",
+                        tags: ["88% Match", "Hybrid", "Health Benefits", "Stock Options"],
+                        description: "Design innovative experiences for Microsoft's product ecosystem, focusing on accessibility and inclusive design."
+                    },
+                    {
+                        title: "UX Designer",
+                        team: "Design Team • Full-time • Mid Level",
+                        salary: "$85K - $115K",
+                        tags: ["82% Match", "On-site", "Learning Budget", "Career Growth"],
+                        description: "Create user-centered designs for Microsoft's enterprise software solutions and cloud services."
+                    }
+                ],
+                culture: [
+                    { icon: "🌱", title: "Growth Mindset", description: "We believe everyone can learn and grow through dedication and hard work." },
+                    { icon: "🤲", title: "Diversity & Inclusion", description: "We value diverse perspectives and create inclusive environments for all." },
+                    { icon: "⚡", title: "Customer Obsession", description: "We start with customer needs and work backwards to create solutions." },
+                    { icon: "🔧", title: "Technical Excellence", description: "We pursue technical excellence and innovation in everything we build." }
+                ]
+            },
+            apple: {
+                name: "Apple",
+                logo: "A",
+                tagline: "Think different. We make products that empower people and enrich lives",
+                rating: "4.7",
+                location: "Cupertino, CA",
+                employees: "2,500+",
+                roles: "8",
+                industry: "Technology • Consumer Electronics • Software",
+                founded: "1976 • 48 years in operation",
+                global: "50+ offices worldwide • 170+ countries served",
+                benefits: "Employee stock purchase, health benefits, product discounts, wellness",
+                heroGradient: "linear-gradient(135deg, #000000, #86868b)",
+                compatibility: 78,
+                skills: [
+                    { name: "iOS Design", percent: 85 },
+                    { name: "HIG", percent: 90 },
+                    { name: "Prototyping", percent: 82 },
+                    { name: "Visual Design", percent: 88 }
+                ],
+                roles: [
+                    {
+                        title: "UI/UX Designer",
+                        team: "Design Team • Full-time • Senior Level",
+                        salary: "$125K - $155K",
+                        tags: ["85% Match", "On-site", "Product Discounts", "Stock Options"],
+                        description: "Design intuitive and beautiful interfaces for Apple's ecosystem of products and services."
+                    },
+                    {
+                        title: "Interaction Designer",
+                        team: "Design Team • Full-time • Mid Level",
+                        salary: "$95K - $125K",
+                        tags: ["78% Match", "Cupertino Office", "Health Benefits", "Career Growth"],
+                        description: "Create seamless interaction patterns and micro-interactions for Apple's software platforms."
+                    }
+                ],
+                culture: [
+                    { icon: "🎨", title: "Design Excellence", description: "We believe in simple, elegant design that just works for everyone." },
+                    { icon: "🔒", title: "Privacy Focus", description: "We design products that protect user privacy and data security." },
+                    { icon: "🌱", title: "Environmental Responsibility", description: "We're committed to leaving the world better than we found it." },
+                    { icon: "💎", title: "Attention to Detail", description: "We sweat the details because we believe they make all the difference." }
+                ]
+            },
+            amazon: {
+                name: "Amazon",
+                logo: "A",
+                tagline: "Work hard, have fun, make history. Earth's most customer-centric company",
+                rating: "4.3",
+                location: "Seattle, WA",
+                employees: "3,200+",
+                roles: "18",
+                industry: "Technology • E-commerce • Cloud Computing",
+                founded: "1994 • 30 years in operation",
+                global: "80+ offices worldwide • 200+ countries served",
+                benefits: "Health insurance, 401(k), stock awards, career choice program",
+                heroGradient: "linear-gradient(135deg, #ff9900, #146eb4)",
+                compatibility: 82,
+                skills: [
+                    { name: "Customer Focus", percent: 88 },
+                    { name: "Data Analysis", percent: 85 },
+                    { name: "Problem Solving", percent: 90 },
+                    { name: "Technical Skills", percent: 78 }
+                ],
+                roles: [
+                    {
+                        title: "UX Designer",
+                        team: "Design Team • Full-time • Senior Level",
+                        salary: "$110K - $140K",
+                        tags: ["82% Match", "Hybrid", "Stock Options", "Career Growth"],
+                        description: "Design customer-focused experiences for Amazon's e-commerce platforms and digital services."
+                    },
+                    {
+                        title: "Product Designer",
+                        team: "Product Team • Full-time • Mid Level",
+                        salary: "$95K - $120K",
+                        tags: ["79% Match", "Remote Possible", "Health Benefits", "Learning Budget"],
+                        description: "Create innovative product designs for Amazon's growing ecosystem of services and features."
+                    }
+                ],
+                culture: [
+                    { icon: "🎯", title: "Customer Obsession", description: "We start with the customer and work backwards in everything we do." },
+                    { icon: "⚡", title: "Bias for Action", description: "Speed matters in business and we value calculated risk-taking." },
+                    { icon: "🏗️", title: "Ownership", description: "We think long term and own our projects, actions, and results." },
+                    { icon: "📊", title: "Data-Driven", description: "We use data and metrics to guide our decisions and innovations." }
+                ]
+            },
+            meta: {
+                name: "Meta",
+                logo: "f",
+                tagline: "Give people the power to build community and bring the world closer together",
+                rating: "4.5",
+                location: "Menlo Park, CA",
+                employees: "1,500+",
+                roles: "10",
+                industry: "Technology • Social Media • Virtual Reality",
+                founded: "2004 • 20 years in operation",
+                global: "60+ offices worldwide • 130+ countries served",
+                benefits: "Health insurance, stock options, wellness, family support",
+                heroGradient: "linear-gradient(135deg, #1877f2, #1877f2)",
+                compatibility: 88,
+                skills: [
+                    { name: "Social Design", percent: 90 },
+                    { name: "Mobile Design", percent: 85 },
+                    { name: "Prototyping", percent: 88 },
+                    { name: "User Research", percent: 82 }
+                ],
+                roles: [
+                    {
+                        title: "Product Designer",
+                        team: "Product Team • Full-time • Senior Level",
+                        salary: "$130K - $160K",
+                        tags: ["88% Match", "Hybrid", "Stock Options", "Health Benefits"],
+                        description: "Design social experiences that connect billions of users across Meta's family of apps."
+                    },
+                    {
+                        title: "UX Researcher",
+                        team: "Research Team • Full-time • Mid Level",
+                        salary: "$105K - $135K",
+                        tags: ["85% Match", "On-site", "Learning Budget", "Career Growth"],
+                        description: "Conduct research to understand user behaviors and inform product decisions across Meta's platforms."
+                    }
+                ],
+                culture: [
+                    { icon: "🌐", title: "Connectivity", description: "We build technologies that help people connect with what matters most." },
+                    { icon: "🚀", title: "Move Fast", description: "We move quickly to build, test, and learn from new ideas and features." },
+                    { icon: "🔮", title: "Future Focus", description: "We're building the future of social connection and virtual experiences." },
+                    { icon: "💬", title: "Open Communication", description: "We value transparency and open dialogue across all levels." }
+                ]
+            },
+            netflix: {
+                name: "Netflix",
+                logo: "N",
+                tagline: "Entertain the world. We want to entertain the world with stories everyone can enjoy",
+                rating: "4.4",
+                location: "Los Gatos, CA",
+                employees: "800+",
+                roles: "6",
+                industry: "Entertainment • Streaming • Technology",
+                founded: "1997 • 27 years in operation",
+                global: "30+ offices worldwide • 190+ countries served",
+                benefits: "Unlimited vacation, health insurance, stock options, creative freedom",
+                heroGradient: "linear-gradient(135deg, #e50914, #e50914)",
+                compatibility: 75,
+                skills: [
+                    { name: "Entertainment Design", percent: 80 },
+                    { name: "Visual Design", percent: 85 },
+                    { name: "User Research", percent: 78 },
+                    { name: "Prototyping", percent: 82 }
+                ],
+                roles: [
+                    {
+                        title: "Senior UX Designer",
+                        team: "Design Team • Full-time • Senior Level",
+                        salary: "$140K - $170K",
+                        tags: ["75% Match", "On-site", "Unlimited PTO", "Stock Options"],
+                        description: "Design engaging user experiences for Netflix's streaming platform and content discovery features."
+                    },
+                    {
+                        title: "UI Designer",
+                        team: "Design Team • Full-time • Mid Level",
+                        salary: "$110K - $140K",
+                        tags: ["72% Match", "Hybrid", "Health Benefits", "Creative Freedom"],
+                        description: "Create beautiful and intuitive interfaces for Netflix across all devices and platforms."
+                    }
+                ],
+                culture: [
+                    { icon: "🎬", title: "Creative Excellence", description: "We champion bold creativity and exceptional storytelling." },
+                    { icon: "🤝", title: "Freedom & Responsibility", description: "We give employees freedom and expect responsible behavior in return." },
+                    { icon: "🌎", title: "Global Perspective", description: "We create content for diverse global audiences with different tastes." },
+                    { icon: "💎", title: "Judgment", description: "We make wise decisions despite ambiguity and think strategically." }
+                ]
+            }
+        };
+
+        // === WAIT FOR DOM TO BE FULLY LOADED ===
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🏢 Dynamic Company Profile Initialized!');
+
+            // === UTILITY FUNCTIONS ===
+            const utils = {
+                showNotification: (message, type = 'info') => {
+                    const notification = document.createElement('div');
+                    notification.className = `notification ${type}`;
+                    notification.innerHTML = `
+                        <div class="notification-content">
+                            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info'}"></i>
+                            <span>${message}</span>
+                        </div>
+                    `;
+                    
+                    notification.style.cssText = `
+                        position: fixed;
+                        top: 100px;
+                        right: 20px;
+                        background: ${type === 'success' ? 'var(--secondary)' : type === 'error' ? '#ef4444' : 'var(--primary)'};
+                        color: white;
+                        padding: 1rem 1.5rem;
+                        border-radius: 10px;
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                        z-index: 10000;
+                        animation: slideInRight 0.3s ease-out;
+                    `;
+                    
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                }
+            };
+
+            // === CUSTOM CURSOR ===
+            const cursor = document.querySelector('.cursor');
+            const cursorFollower = document.querySelector('.cursor-follower');
+            
+            if (cursor && cursorFollower) {
+                document.addEventListener('mousemove', (e) => {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                    
+                    setTimeout(() => {
+                        cursorFollower.style.left = e.clientX + 'px';
+                        cursorFollower.style.top = e.clientY + 'px';
+                    }, 100);
+                });
+                
+                // Add hover effect to interactive elements
+                const interactiveElements = document.querySelectorAll('button, .role-card, .magnetic-logo, .magnetic-btn, .gallery-item, .stat-badge, .tag, .company-option, .culture-item');
+                
+                interactiveElements.forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        cursor.classList.add('hover');
+                    });
+                    
+                    el.addEventListener('mouseleave', () => {
+                        cursor.classList.remove('hover');
+                    });
+                });
+
+                console.log('✅ Custom cursor initialized successfully!');
+            }
+
+            // === NAVBAR SCROLL EFFECT ===
+            window.addEventListener('scroll', () => {
+                const navbar = document.querySelector('.glass-navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // === COMPANY SELECTION ===
+            let currentCompany = 'google';
+
+            function updateCompanySelection(companyId) {
+                // Update active state
+                document.querySelectorAll('.company-option').forEach(option => {
+                    option.classList.remove('active');
+                });
+                document.querySelector(`[data-company="${companyId}"]`).classList.add('active');
+                
+                // Update current company
+                currentCompany = companyId;
+                
+                // Load company data
+                loadCompanyData(companyId);
+            }
+
+            function loadCompanyData(companyId) {
+                const company = companies[companyId];
+                if (!company) return;
+
+                // Update hero section
+                document.getElementById('companyHero').style.background = company.heroGradient;
+                document.getElementById('heroOverlay').style.background = company.heroGradient;
+                document.getElementById('companyLogo').textContent = company.logo;
+                document.getElementById('companyLogo').style.background = company.heroGradient;
+                document.getElementById('companyName').textContent = company.name;
+                document.getElementById('companyTagline').textContent = company.tagline;
+                document.getElementById('companyRating').textContent = company.rating;
+                document.getElementById('companyLocation').textContent = company.location;
+                document.getElementById('companyEmployees').textContent = company.employees;
+                document.getElementById('companyRoles').textContent = company.roles;
+
+                // Update company details
+                document.getElementById('companyIndustry').textContent = company.industry;
+                document.getElementById('companyFounded').textContent = company.founded;
+                document.getElementById('companyGlobal').textContent = company.global;
+                document.getElementById('companyBenefits').textContent = company.benefits;
+
+                // Update compatibility
+                document.getElementById('matchPercent').textContent = company.compatibility + '%';
+                document.getElementById('compatibilityRing').style.background = `conic-gradient(var(--secondary) 0% ${company.compatibility}%, rgba(255, 255, 255, 0.1) ${company.compatibility}% 100%)`;
+
+                // Update skills
+                const skillBreakdown = document.getElementById('skillBreakdown');
+                skillBreakdown.innerHTML = '';
+                company.skills.forEach(skill => {
+                    const skillBar = document.createElement('div');
+                    skillBar.className = 'skill-bar';
+                    skillBar.innerHTML = `
+                        <span class="skill-name">${skill.name}</span>
+                        <div class="skill-progress">
+                            <div class="skill-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="skill-percent">${skill.percent}%</span>
+                    `;
+                    skillBreakdown.appendChild(skillBar);
+                    
+                    // Animate skill bar
+                    setTimeout(() => {
+                        skillBar.querySelector('.skill-fill').style.width = skill.percent + '%';
+                    }, 500);
+                });
+
+                // Update roles
+                const roleCards = document.getElementById('roleCards');
+                roleCards.innerHTML = '';
+                company.roles.forEach(role => {
+                    const roleCard = document.createElement('div');
+                    roleCard.className = 'role-card';
+                    roleCard.innerHTML = `
+                        <div class="role-header">
+                            <div>
+                                <h4 class="role-title">${role.title}</h4>
+                                <p>${role.team}</p>
+                            </div>
+                            <div class="role-salary">${role.salary}</div>
+                        </div>
+                        <div class="role-tags">
+                            ${role.tags.map(tag => `<span class="tag ${tag.includes('Match') ? 'match-high' : ''}">${tag}</span>`).join('')}
+                        </div>
+                        <p>${role.description}</p>
+                        <button class="apply-btn" onclick="showApplicationModal('${role.title}')">
+                            <i class="fas fa-paper-plane"></i> Apply Now
+                        </button>
+                    `;
+                    roleCards.appendChild(roleCard);
+                });
+
+                // Update culture
+                const cultureGrid = document.getElementById('cultureGrid');
+                cultureGrid.innerHTML = '';
+                company.culture.forEach(item => {
+                    const cultureItem = document.createElement('div');
+                    cultureItem.className = 'culture-item';
+                    cultureItem.innerHTML = `
+                        <span class="culture-icon">${item.icon}</span>
+                        <h4>${item.title}</h4>
+                        <p>${item.description}</p>
+                    `;
+                    cultureGrid.appendChild(cultureItem);
+                });
+
+                utils.showNotification(`Now viewing ${company.name} profile`, 'info');
+            }
+
+            // Initialize company selection
+            document.querySelectorAll('.company-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const companyId = this.getAttribute('data-company');
+                    updateCompanySelection(companyId);
+                });
+            });
+
+            // === APPLICATION MODAL ===
+            const applicationModal = document.getElementById('applicationModal');
+            const closeApplicationModal = document.getElementById('closeApplicationModal');
+            const applicationForm = document.getElementById('applicationForm');
+            const positionSelect = document.getElementById('positionSelect');
+            const modalCompanyName = document.getElementById('modalCompanyName');
+
+            // Function to show modal
+            window.showApplicationModal = function(position) {
+                const company = companies[currentCompany];
+                modalCompanyName.textContent = company.name;
+                
+                // Update position dropdown
+                positionSelect.innerHTML = '<option value="">Select a position</option>';
+                company.roles.forEach(role => {
+                    const option = document.createElement('option');
+                    option.value = role.title.toLowerCase().replace(/\s+/g, '-');
+                    option.textContent = role.title;
+                    if (role.title === position) {
+                        option.selected = true;
+                    }
+                    positionSelect.appendChild(option);
+                });
+                
+                applicationModal.classList.add('active');
+            };
+
+            closeApplicationModal.addEventListener('click', () => {
+                applicationModal.classList.remove('active');
+            });
+
+            // Close modal when clicking outside
+            applicationModal.addEventListener('click', (e) => {
+                if (e.target === applicationModal) {
+                    applicationModal.classList.remove('active');
+                }
+            });
+
+            // Application form submission
+            applicationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const submitBtn = this.querySelector('.submit-post-btn');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    applicationModal.classList.remove('active');
+                    applicationForm.reset();
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    utils.showNotification(`Application to ${companies[currentCompany].name} submitted successfully!`, 'success');
+                }, 2000);
+            });
+
+            // === GALLERY INTERACTION ===
+            document.querySelectorAll('.gallery-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    utils.showNotification('Gallery feature coming soon!', 'info');
+                });
+            });
+
+            // Initialize with Google
+            loadCompanyData('google');
+
+            console.log('✅ Dynamic company profile initialized successfully!');
+        });
+
+        // === FUTURE ENHANCEMENTS AREA ===
+        // Add new JavaScript functionality below this comment
+        // This area is reserved for additional features and improvements
+
+    </script>
+</body>
+</html>

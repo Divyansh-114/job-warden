@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Gossip - Job Warden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === CSS VARIABLES FOR EASY THEME CUSTOMIZATION === */
+        :root {
+            /* Colors */
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            
+            /* Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 1rem;
+            --space-md: 1.5rem;
+            --space-lg: 2rem;
+            --space-xl: 3rem;
+            
+            /* Border Radius */
+            --radius-sm: 10px;
+            --radius-md: 15px;
+            --radius-lg: 20px;
+            --radius-xl: 50px;
+            
+            /* Transitions */
+            --transition-fast: 0.3s ease;
+            --transition-normal: 0.4s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        /* === BASE STYLES === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* === CUSTOM CURSOR === */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width var(--transition-fast), height var(--transition-fast);
+            background: transparent;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease-out;
+        }
+
+        .cursor.hover {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* === NAVIGATION === */
+        .glass-navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: var(--space-md) 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: all var(--transition-fast);
+        }
+
+        .glass-navbar.scrolled {
+            padding: var(--space-sm) 5%;
+            box-shadow: var(--shadow);
+        }
+
+        .magnetic-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            cursor: pointer;
+            transition: transform var(--transition-fast);
+            text-decoration: none;
+        }
+
+        .magnetic-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-lg);
+            align-items: center;
+        }
+
+        .magnetic-btn {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-weight: 500;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .magnetic-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left var(--transition-slow);
+        }
+
+        .magnetic-btn:hover::before {
+            left: 100%;
+        }
+
+        .magnetic-btn:hover {
+            color: var(--primary);
+        }
+
+        .magnetic-login, .magnetic-signup {
+            padding: var(--space-xs) var(--space-md);
+            border-radius: var(--radius-xl);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .magnetic-login {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+        }
+
+        .magnetic-signup {
+            background: var(--primary);
+            border: none;
+            color: white;
+        }
+
+        .magnetic-login:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .magnetic-signup:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        /* === MAIN CONTENT AREA === */
+        .gossip-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8rem 2rem 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* === GOSSIP HERO SECTION === */
+        .gossip-hero {
+            text-align: center;
+            margin-bottom: var(--space-xl);
+            padding: var(--space-xl);
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gossip-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(245, 158, 11, 0.1));
+            opacity: 0.3;
+        }
+
+        .gossip-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: var(--space-sm);
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+        }
+
+        .gossip-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-bottom: var(--space-lg);
+            position: relative;
+        }
+
+        .recording-interface {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-top: var(--space-lg);
+            position: relative;
+        }
+
+        .recording-visualizer {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: var(--space-md);
+            height: 40px;
+            align-items: flex-end;
+        }
+
+        .audio-wave {
+            width: 4px;
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+            border-radius: 2px;
+            animation: wave 1.5s ease-in-out infinite;
+        }
+
+        .audio-wave:nth-child(2) { animation-delay: 0.1s; height: 20px; }
+        .audio-wave:nth-child(3) { animation-delay: 0.2s; height: 30px; }
+        .audio-wave:nth-child(4) { animation-delay: 0.3s; height: 25px; }
+        .audio-wave:nth-child(5) { animation-delay: 0.4s; height: 35px; }
+        .audio-wave:nth-child(6) { animation-delay: 0.5s; height: 28px; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1); }
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .record-btn, .text-post-btn {
+            padding: var(--space-sm) var(--space-lg);
+            border: none;
+            border-radius: var(--radius-xl);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .record-btn {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .record-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .text-post-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+        }
+
+        .text-post-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .recording-notice {
+            margin-top: var(--space-sm);
+            font-size: 0.9rem;
+            opacity: 0.7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        /* === GOSSIP FEED === */
+        .gossip-feed {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-lg);
+        }
+
+        /* === GOSSIP POST === */
+        .gossip-post {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gossip-post::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(37, 99, 235, 0.1));
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .gossip-post:hover::before {
+            opacity: 1;
+        }
+
+        .gossip-post:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .post-type-indicator {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            margin-bottom: var(--space-md);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* === AUDIO PLAYER === */
+        .audio-player {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .waveform-visualizer {
+            height: 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-sm);
+            margin-bottom: var(--space-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .waveform-bar {
+            position: absolute;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+            border-radius: 1.5px;
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .play-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .duration {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        /* === POST CONTENT === */
+        .post-content {
+            margin-bottom: var(--space-md);
+        }
+
+        .gossip-text {
+            line-height: 1.6;
+            margin-bottom: var(--space-md);
+            font-size: 1.1rem;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        .gossip-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-xl);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.9rem;
+        }
+
+        .gossip-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .gossip-btn.active {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* === TEXT POST STYLES === */
+        .text-post .gossip-text {
+            background: rgba(255, 255, 255, 0.05);
+            padding: var(--space-md);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--accent);
+        }
+
+        /* === MODALS === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .post-modal {
+            background: var(--dark);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-overlay.active .post-modal {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-lg);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-xs);
+            font-weight: 500;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            color: var(--light);
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: all var(--transition-fast);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: var(--space-xs);
+        }
+
+        .submit-post-btn {
+            width: 100%;
+            padding: var(--space-sm) var(--space-lg);
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+        }
+
+        .submit-post-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        /* === RECORDING MODAL === */
+        .recording-modal .post-modal {
+            max-width: 400px;
+        }
+
+        .recording-visualizer-large {
+            height: 100px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-md);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            padding: var(--space-md);
+        }
+
+        .recording-wave {
+            width: 4px;
+            background: linear-gradient(to top, var(--primary), var(--secondary));
+            border-radius: 2px;
+            animation: recordingWave 1s ease-in-out infinite;
+        }
+
+        @keyframes recordingWave {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+
+        .recording-timer {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 600;
+            margin: var(--space-md) 0;
+            color: var(--primary);
+        }
+
+        .recording-controls {
+            display: flex;
+            gap: var(--space-sm);
+            justify-content: center;
+        }
+
+        .stop-recording {
+            background: #ef4444;
+            color: white;
+        }
+
+        .stop-recording:hover {
+            background: #dc2626;
+        }
+
+        /* === FOOTER === */
+        .glass-footer {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
+            padding: var(--space-xl) 5%;
+            margin-top: var(--space-xl);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-lg);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .footer-section h4 {
+            margin-bottom: var(--space-sm);
+            font-size: 1.2rem;
+        }
+
+        .footer-section a {
+            display: block;
+            color: var(--light);
+            text-decoration: none;
+            margin-bottom: var(--space-xs);
+            opacity: 0.8;
+            transition: opacity var(--transition-fast);
+        }
+
+        .footer-section a:hover {
+            opacity: 1;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: var(--space-xl);
+            padding-top: var(--space-lg);
+            border-top: 1px solid var(--glass-border);
+            opacity: 0.7;
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .gossip-container {
+                padding: 6rem 1rem 1rem;
+            }
+
+            .gossip-title {
+                font-size: 2.2rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .record-btn, .text-post-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .player-controls {
+                flex-direction: column;
+                gap: var(--space-sm);
+            }
+
+            .progress-bar {
+                width: 100%;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        /* === FUTURE ENHANCEMENTS AREA === */
+        /* Add new styles below this comment for future features */
+        /* This area is reserved for additional components and features */
+
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Navigation -->
+    <nav class="glass-navbar">
+        <a href="index.html" class="magnetic-logo">
+            <i class="fas fa-shield-alt"></i> JOB WARDEN
+        </a>
+        <div class="nav-links">
+            <a href="dashboard.html" class="magnetic-btn">Dashboard</a>
+            <a href="company-profile.html" class="magnetic-btn">Find Jobs</a>
+            <a href="consultancy.html" class="magnetic-btn">Consultancy</a>
+            <a href="gossip.html" class="magnetic-btn">Gossip</a>
+            <a href="login.html" class="magnetic-login">Login</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="gossip-container">
+        <!-- Gossip Hero Section -->
+        <section class="gossip-hero">
+            <h1 class="gossip-title">🗣️ Office Gossip</h1>
+            <p class="gossip-subtitle">Anonymous stories from the corporate world</p>
+            
+            <div class="recording-interface">
+                <div class="recording-visualizer">
+                    <div class="audio-wave"></div>
+                    <div class="audio-wave"></div>
+                    <div class="audio-wave"></div>
+                    <div class="audio-wave"></div>
+                    <div class="audio-wave"></div>
+                    <div class="audio-wave"></div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="record-btn" id="openRecordModal">
+                        <i class="fas fa-microphone"></i> Record Anonymous Message
+                    </button>
+                    <button class="text-post-btn" id="openTextModal">
+                        <i class="fas fa-edit"></i> Write Anonymous Post
+                    </button>
+                </div>
+                
+                <div class="recording-notice">
+                    <i class="fas fa-shield-alt"></i>
+                    All posts are verified but completely anonymous
+                </div>
+            </div>
+        </section>
+
+        <!-- Gossip Feed -->
+        <section class="gossip-feed">
+            <!-- Audio Post 1 -->
+            <div class="gossip-post audio-post">
+                <div class="post-type-indicator">
+                    <i class="fas fa-microphone"></i> Audio Message • 2:30
+                </div>
+                
+                <div class="audio-player">
+                    <div class="waveform-visualizer" id="waveform1">
+                        <!-- Waveform bars will be generated by JavaScript -->
+                    </div>
+                    <div class="player-controls">
+                        <button class="play-btn" data-audio="1">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-audio="1"></div>
+                        </div>
+                        <div class="duration" data-audio="1">2:30</div>
+                    </div>
+                </div>
+                
+                <div class="post-content">
+                    <p class="gossip-text">"You won't believe what happened in our all-hands meeting today. The CEO announced a complete restructuring and people were shocked!"</p>
+                    
+                    <div class="post-stats">
+                        <span><i class="far fa-eye"></i> 324 views</span>
+                        <span><i class="far fa-comment"></i> 45 comments</span>
+                        <span><i class="far fa-clock"></i> 6 hours ago</span>
+                    </div>
+                </div>
+                
+                <div class="post-actions">
+                    <button class="gossip-btn">
+                        <i class="far fa-thumbs-up"></i> 127
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Text Post 1 -->
+            <div class="gossip-post text-post">
+                <div class="post-type-indicator">
+                    <i class="fas fa-edit"></i> Text Post
+                </div>
+                
+                <div class="post-content">
+                    <div class="gossip-text">
+                        "The CEO just announced unlimited PTA and a 4-day work week starting next quarter! Is this real life or am I dreaming? Everyone in the office is losing their minds right now."
+                    </div>
+                    
+                    <div class="post-stats">
+                        <span><i class="far fa-eye"></i> 567 views</span>
+                        <span><i class="far fa-comment"></i> 89 comments</span>
+                        <span><i class="far fa-clock"></i> 1 day ago</span>
+                    </div>
+                </div>
+                
+                <div class="post-actions">
+                    <button class="gossip-btn active">
+                        <i class="fas fa-thumbs-up"></i> 214
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Post 2 -->
+            <div class="gossip-post audio-post">
+                <div class="post-type-indicator">
+                    <i class="fas fa-microphone"></i> Audio Message • 1:15
+                </div>
+                
+                <div class="audio-player">
+                    <div class="waveform-visualizer" id="waveform2">
+                        <!-- Waveform bars will be generated by JavaScript -->
+                    </div>
+                    <div class="player-controls">
+                        <button class="play-btn" data-audio="2">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="progress-bar">
+                            <div class="progress-fill" data-audio="2"></div>
+                        </div>
+                        <div class="duration" data-audio="2">1:15</div>
+                    </div>
+                </div>
+                
+                <div class="post-content">
+                    <p class="gossip-text">"Office romance drama unfolding between two senior managers. Everyone knows but nobody's talking about it openly. The tension is palpable in meetings!"</p>
+                    
+                    <div class="post-stats">
+                        <span><i class="far fa-eye"></i> 512 views</span>
+                        <span><i class="far fa-comment"></i> 67 comments</span>
+                        <span><i class="far fa-clock"></i> 2 days ago</span>
+                    </div>
+                </div>
+                
+                <div class="post-actions">
+                    <button class="gossip-btn">
+                        <i class="far fa-thumbs-up"></i> 189
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                </div>
+            </div>
+
+            <!-- Text Post 2 -->
+            <div class="gossip-post text-post">
+                <div class="post-type-indicator">
+                    <i class="fas fa-edit"></i> Text Post
+                </div>
+                
+                <div class="post-content">
+                    <div class="gossip-text">
+                        "Just found out our team is getting acquired by a bigger company. Mixed feelings - excited about new opportunities but worried about culture changes. Anyone been through this before?"
+                    </div>
+                    
+                    <div class="post-stats">
+                        <span><i class="far fa-eye"></i> 421 views</span>
+                        <span><i class="far fa-comment"></i> 34 comments</span>
+                        <span><i class="far fa-clock"></i> 3 days ago</span>
+                    </div>
+                </div>
+                
+                <div class="post-actions">
+                    <button class="gossip-btn">
+                        <i class="far fa-thumbs-up"></i> 156
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="far fa-comment"></i> Comment
+                    </button>
+                    <button class="gossip-btn">
+                        <i class="fas fa-share"></i> Share
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Job Warden</h4>
+                <p>Making career transparency the new standard</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="consultancy.html">Consultancy</a>
+                <a href="gossip.html">Gossip</a>
+                <a href="company-profile.html">Find Jobs</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="#">Help Center</a>
+                <a href="#">Contact Us</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Job Warden. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Text Post Modal -->
+    <div class="modal-overlay" id="textModal">
+        <div class="post-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Write Anonymous Post</h3>
+                <button class="close-modal" id="closeTextModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="textPostForm">
+                <div class="form-group">
+                    <label class="form-label">Your Anonymous Story</label>
+                    <textarea class="form-textarea" placeholder="Share your corporate story anonymously..." maxlength="500" id="textPostContent"></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span>/500 characters
+                    </div>
+                </div>
+                <button type="submit" class="submit-post-btn">
+                    <i class="fas fa-paper-plane"></i> Post Anonymously
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recording Modal -->
+    <div class="modal-overlay recording-modal" id="recordModal">
+        <div class="post-modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Record Anonymous Message</h3>
+                <button class="close-modal" id="closeRecordModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="recording-visualizer-large" id="recordingVisualizer">
+                <!-- Recording waves will be generated by JavaScript -->
+            </div>
+            
+            <div class="recording-timer" id="recordingTimer">00:00</div>
+            
+            <div class="recording-controls">
+                <button class="record-btn" id="startRecording">
+                    <i class="fas fa-microphone"></i> Start Recording
+                </button>
+                <button class="record-btn stop-recording" id="stopRecording" style="display: none;">
+                    <i class="fas fa-stop"></i> Stop Recording
+                </button>
+            </div>
+            
+            <div class="recording-notice" style="margin-top: var(--space-md);">
+                <i class="fas fa-info-circle"></i>
+                Maximum recording time: 3 minutes
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === WAIT FOR DOM TO BE FULLY LOADED ===
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎙️ Gossip Section Initialized - All features ready!');
+
+            // === CONFIGURATION ===
+            const CONFIG = {
+                maxRecordingTime: 180, // 3 minutes in seconds
+                maxTextLength: 500
+            };
+
+            // === STATE MANAGEMENT ===
+            let state = {
+                isRecording: false,
+                recordingTime: 0,
+                recordingInterval: null,
+                audioPlayers: {}
+            };
+
+            // === UTILITY FUNCTIONS ===
+            const utils = {
+                showNotification: (message, type = 'info') => {
+                    const notification = document.createElement('div');
+                    notification.className = `notification ${type}`;
+                    notification.innerHTML = `
+                        <div class="notification-content">
+                            <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation-triangle' : 'info'}"></i>
+                            <span>${message}</span>
+                        </div>
+                    `;
+                    
+                    notification.style.cssText = `
+                        position: fixed;
+                        top: 100px;
+                        right: 20px;
+                        background: ${type === 'success' ? 'var(--secondary)' : type === 'error' ? '#ef4444' : 'var(--primary)'};
+                        color: white;
+                        padding: 1rem 1.5rem;
+                        border-radius: 10px;
+                        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                        z-index: 10000;
+                        animation: slideInRight 0.3s ease-out;
+                    `;
+                    
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                },
+
+                formatTime: (seconds) => {
+                    const mins = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                },
+
+                generateWaveform: (containerId, bars = 40) => {
+                    const container = document.getElementById(containerId);
+                    if (!container) return;
+                    
+                    container.innerHTML = '';
+                    for (let i = 0; i < bars; i++) {
+                        const bar = document.createElement('div');
+                        bar.className = 'waveform-bar';
+                        bar.style.height = `${Math.random() * 40 + 10}px`;
+                        bar.style.left = `${(i / bars) * 100}%`;
+                        container.appendChild(bar);
+                    }
+                }
+            };
+
+            // === CUSTOM CURSOR - FIXED VISIBILITY ===
+            const cursor = document.querySelector('.cursor');
+            const cursorFollower = document.querySelector('.cursor-follower');
+            
+            // Make sure cursor elements exist
+            if (cursor && cursorFollower) {
+                document.addEventListener('mousemove', (e) => {
+                    cursor.style.left = e.clientX + 'px';
+                    cursor.style.top = e.clientY + 'px';
+                    
+                    setTimeout(() => {
+                        cursorFollower.style.left = e.clientX + 'px';
+                        cursorFollower.style.top = e.clientY + 'px';
+                    }, 100);
+                });
+                
+                // Add hover effect to interactive elements
+                const interactiveElements = document.querySelectorAll('button, .gossip-post, .magnetic-logo, .magnetic-btn, .progress-bar, input, textarea');
+                
+                interactiveElements.forEach(el => {
+                    el.addEventListener('mouseenter', () => {
+                        cursor.classList.add('hover');
+                    });
+                    
+                    el.addEventListener('mouseleave', () => {
+                        cursor.classList.remove('hover');
+                    });
+                });
+
+                console.log('✅ Custom cursor initialized successfully!');
+            } else {
+                console.warn('⚠️ Custom cursor elements not found - check HTML structure');
+            }
+
+            // === NAVBAR SCROLL EFFECT ===
+            window.addEventListener('scroll', () => {
+                const navbar = document.querySelector('.glass-navbar');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // === MODAL FUNCTIONALITY ===
+            const textModal = document.getElementById('textModal');
+            const recordModal = document.getElementById('recordModal');
+            const openTextModal = document.getElementById('openTextModal');
+            const openRecordModal = document.getElementById('openRecordModal');
+            const closeTextModal = document.getElementById('closeTextModal');
+            const closeRecordModal = document.getElementById('closeRecordModal');
+
+            // Text Modal
+            openTextModal.addEventListener('click', () => {
+                textModal.classList.add('active');
+            });
+
+            closeTextModal.addEventListener('click', () => {
+                textModal.classList.remove('active');
+            });
+
+            // Record Modal
+            openRecordModal.addEventListener('click', () => {
+                recordModal.classList.add('active');
+                initializeRecordingVisualizer();
+            });
+
+            closeRecordModal.addEventListener('click', () => {
+                recordModal.classList.remove('active');
+                stopRecording();
+            });
+
+            // Close modals when clicking outside
+            [textModal, recordModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                        if (modal === recordModal) {
+                            stopRecording();
+                        }
+                    }
+                });
+            });
+
+            // === TEXT POST FUNCTIONALITY ===
+            const textPostForm = document.getElementById('textPostForm');
+            const textPostContent = document.getElementById('textPostContent');
+            const charCount = document.getElementById('charCount');
+
+            textPostContent.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = length;
+                
+                if (length > CONFIG.maxTextLength * 0.9) {
+                    charCount.style.color = '#ef4444';
+                } else if (length > CONFIG.maxTextLength * 0.7) {
+                    charCount.style.color = 'var(--accent)';
+                } else {
+                    charCount.style.color = 'inherit';
+                }
+            });
+
+            textPostForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const content = textPostContent.value.trim();
+                if (!content) {
+                    utils.showNotification('Please enter some content for your post', 'error');
+                    return;
+                }
+                
+                if (content.length > CONFIG.maxTextLength) {
+                    utils.showNotification(`Post too long. Maximum ${CONFIG.maxTextLength} characters allowed.`, 'error');
+                    return;
+                }
+                
+                // Simulate posting
+                const submitBtn = this.querySelector('.submit-post-btn');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+                submitBtn.disabled = true;
+                
+                setTimeout(() => {
+                    textModal.classList.remove('active');
+                    textPostForm.reset();
+                    charCount.textContent = '0';
+                    charCount.style.color = 'inherit';
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    utils.showNotification('Your anonymous post has been published!', 'success');
+                }, 1500);
+            });
+
+            // === RECORDING FUNCTIONALITY ===
+            const startRecordingBtn = document.getElementById('startRecording');
+            const stopRecordingBtn = document.getElementById('stopRecording');
+            const recordingTimer = document.getElementById('recordingTimer');
+            const recordingVisualizer = document.getElementById('recordingVisualizer');
+
+            function initializeRecordingVisualizer() {
+                recordingVisualizer.innerHTML = '';
+                for (let i = 0; i < 20; i++) {
+                    const wave = document.createElement('div');
+                    wave.className = 'recording-wave';
+                    wave.style.height = `${Math.random() * 60 + 20}px`;
+                    wave.style.animationDelay = `${i * 0.05}s`;
+                    recordingVisualizer.appendChild(wave);
+                }
+            }
+
+            function startRecording() {
+                state.isRecording = true;
+                state.recordingTime = 0;
+                recordingTimer.textContent = '00:00';
+                
+                startRecordingBtn.style.display = 'none';
+                stopRecordingBtn.style.display = 'flex';
+                
+                state.recordingInterval = setInterval(() => {
+                    state.recordingTime++;
+                    recordingTimer.textContent = utils.formatTime(state.recordingTime);
+                    
+                    if (state.recordingTime >= CONFIG.maxRecordingTime) {
+                        stopRecording();
+                        utils.showNotification('Maximum recording time reached', 'info');
+                    }
+                }, 1000);
+                
+                utils.showNotification('Recording started...', 'info');
+            }
+
+            function stopRecording() {
+                state.isRecording = false;
+                clearInterval(state.recordingInterval);
+                
+                startRecordingBtn.style.display = 'flex';
+                stopRecordingBtn.style.display = 'none';
+                
+                if (state.recordingTime > 0) {
+                    utils.showNotification(`Recording saved (${utils.formatTime(state.recordingTime)})`, 'success');
+                    setTimeout(() => {
+                        recordModal.classList.remove('active');
+                    }, 1000);
+                }
+            }
+
+            startRecordingBtn.addEventListener('click', startRecording);
+            stopRecordingBtn.addEventListener('click', stopRecording);
+
+            // === AUDIO PLAYER FUNCTIONALITY ===
+            function initializeAudioPlayers() {
+                // Generate waveforms for audio posts
+                utils.generateWaveform('waveform1');
+                utils.generateWaveform('waveform2');
+                
+                // Initialize audio players state
+                document.querySelectorAll('.play-btn').forEach(btn => {
+                    const audioId = btn.getAttribute('data-audio');
+                    state.audioPlayers[audioId] = {
+                        isPlaying: false,
+                        progress: 0
+                    };
+                });
+                
+                // Add click handlers for play buttons
+                document.querySelectorAll('.play-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const audioId = this.getAttribute('data-audio');
+                        const isPlaying = state.audioPlayers[audioId].isPlaying;
+                        
+                        if (isPlaying) {
+                            pauseAudio(audioId);
+                        } else {
+                            playAudio(audioId);
+                        }
+                    });
+                });
+                
+                // Add progress bar click handlers
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    bar.addEventListener('click', function(e) {
+                        const rect = this.getBoundingClientRect();
+                        const clickX = e.clientX - rect.left;
+                        const percentage = (clickX / rect.width) * 100;
+                        const audioId = this.querySelector('.progress-fill').getAttribute('data-audio');
+                        
+                        state.audioPlayers[audioId].progress = percentage;
+                        updateProgressBar(audioId, percentage);
+                    });
+                });
+            }
+
+            function playAudio(audioId) {
+                const btn = document.querySelector(`.play-btn[data-audio="${audioId}"]`);
+                const progressFill = document.querySelector(`.progress-fill[data-audio="${audioId}"]`);
+                
+                state.audioPlayers[audioId].isPlaying = true;
+                btn.innerHTML = '<i class="fas fa-pause"></i>';
+                btn.style.background = 'var(--secondary)';
+                
+                // Simulate audio playback
+                const interval = setInterval(() => {
+                    if (!state.audioPlayers[audioId].isPlaying) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    
+                    state.audioPlayers[audioId].progress += 0.5;
+                    updateProgressBar(audioId, state.audioPlayers[audioId].progress);
+                    
+                    if (state.audioPlayers[audioId].progress >= 100) {
+                        pauseAudio(audioId);
+                        state.audioPlayers[audioId].progress = 0;
+                        updateProgressBar(audioId, 0);
+                    }
+                }, 100);
+            }
+
+            function pauseAudio(audioId) {
+                const btn = document.querySelector(`.play-btn[data-audio="${audioId}"]`);
+                
+                state.audioPlayers[audioId].isPlaying = false;
+                btn.innerHTML = '<i class="fas fa-play"></i>';
+                btn.style.background = 'var(--primary)';
+            }
+
+            function updateProgressBar(audioId, percentage) {
+                const progressFill = document.querySelector(`.progress-fill[data-audio="${audioId}"]`);
+                if (progressFill) {
+                    progressFill.style.width = `${Math.min(100, Math.max(0, percentage))}%`;
+                }
+            }
+
+            // === LIKE BUTTON FUNCTIONALITY ===
+            document.querySelectorAll('.gossip-btn').forEach(btn => {
+                if (btn.querySelector('.fa-thumbs-up')) {
+                    btn.addEventListener('click', function() {
+                        const isActive = this.classList.contains('active');
+                        const icon = this.querySelector('i');
+                        const count = parseInt(this.textContent) || 0;
+                        
+                        if (isActive) {
+                            this.classList.remove('active');
+                            icon.className = 'far fa-thumbs-up';
+                            this.innerHTML = `<i class="far fa-thumbs-up"></i> ${count - 1}`;
+                        } else {
+                            this.classList.add('active');
+                            icon.className = 'fas fa-thumbs-up';
+                            this.innerHTML = `<i class="fas fa-thumbs-up"></i> ${count + 1}`;
+                            utils.showNotification('Post liked!', 'success');
+                        }
+                    });
+                }
+            });
+
+            // === INITIALIZE COMPONENTS ===
+            initializeAudioPlayers();
+            
+            // Stagger animation for gossip posts
+            document.querySelectorAll('.gossip-post').forEach((post, index) => {
+                post.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            console.log('✅ All gossip features initialized successfully!');
+        });
+
+        // === FUTURE ENHANCEMENTS AREA ===
+        // Add new JavaScript functionality below this comment
+        // This area is reserved for additional features and improvements
+
+    </script>
+</body>
+</html>

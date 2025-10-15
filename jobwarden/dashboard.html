@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Job Warden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: var(--light);
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: none;
+        }
+
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: width 0.3s, height 0.3s;
+        }
+
+        .cursor-follower {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.15s ease-out;
+        }
+
+        .cursor.hover {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            animation: slideInLeft 0.5s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .user-profile {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .username {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .user-title {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-item:hover::before {
+            left: 100%;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: rgba(37, 99, 235, 0.2);
+            border-left: 3px solid var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-message h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--light), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-message p {
+            opacity: 0.8;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .applications .stat-icon { background: rgba(37, 99, 235, 0.2); color: var(--primary); }
+        .interviews .stat-icon { background: rgba(245, 158, 11, 0.2); color: var(--accent); }
+        .offers .stat-icon { background: rgba(16, 185, 129, 0.2); color: var(--secondary); }
+        .success .stat-icon { background: rgba(139, 92, 246, 0.2); color: #8b5cf6; }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        /* Matching Section */
+        .matching-section {
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .view-all:hover {
+            gap: 0.8rem;
+        }
+
+        .company-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .company-match {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .company-match::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(16, 185, 129, 0.1));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .company-match:hover::before {
+            opacity: 1;
+        }
+
+        .company-match:hover {
+            transform: translateY(-8px) rotateX(5deg) rotateY(5deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .company-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .match-percentage {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .company-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-location {
+            opacity: 0.8;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .match-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--light);
+            padding: 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .feed-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feed-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .feed-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .feed-content {
+            flex: 1;
+        }
+
+        .feed-text {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .feed-time {
+            font-size: 0.8rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .company-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .quick-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="user-profile">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="username">Alex Chen</div>
+                <div class="user-title">Senior UX Designer</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <div class="nav-icon">📊</div>
+                    <div>Dashboard</div>
+                </a>
+                <a href="company-profile.html" class="nav-item">
+                    <div class="nav-icon">💼</div>
+                    <div>Find Jobs</div>
+                </a>
+                <a href="consultancy.html" class="nav-item">
+                    <div class="nav-icon">💬</div>
+                    <div>Consultancy</div>
+                </a>
+                <a href="gossip.html" class="nav-item">
+                    <div class="nav-icon">🗣️</div>
+                    <div>Gossip</div>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon">📝</div>
+                    <div>Applications</div>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon">⚡</div>
+                    <div>Skill Analysis</div>
+                </a>
+                <a href="#" class="nav-item">
+                    <div class="nav-icon">👤</div>
+                    <div>Profile</div>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <div class="nav-icon">🚪</div>
+                    <div>Logout</div>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Header -->
+            <div class="dashboard-header">
+                <div class="welcome-message">
+                    <h1>Welcome back, Alex! 👋</h1>
+                    <p>Here's what's happening with your job search today</p>
+                </div>
+                <div class="quick-actions">
+                    <a href="consultancy.html" class="action-btn">
+                        <i class="fas fa-plus"></i> Post Rejection
+                    </a>
+                    <a href="gossip.html" class="action-btn">
+                        <i class="fas fa-microphone"></i> Share Gossip
+                    </a>
+                    <a href="company-profile.html" class="action-btn">
+                        <i class="fas fa-search"></i> Find Jobs
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card applications">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-paper-plane"></i>
+                        </div>
+                        <div class="stat-change">+12%</div>
+                    </div>
+                    <div class="stat-number">24</div>
+                    <div class="stat-label">Applications Sent</div>
+                </div>
+                <div class="stat-card interviews">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="stat-change">+5%</div>
+                    </div>
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Interviews</div>
+                </div>
+                <div class="stat-card offers">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-change">+2%</div>
+                    </div>
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Offers</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-change">+8%</div>
+                    </div>
+                    <div class="stat-number">87%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+
+            <!-- Matching Section -->
+            <div class="matching-section">
+                <div class="section-header">
+                    <h2 class="section-title">Your Best Matches</h2>
+                    <a href="company-profile.html" class="view-all">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="company-cards">
+                    <!-- Company Match 1 -->
+                    <div class="company-match">
+                        <div class="match-header">
+                            <div class="company-logo">G</div>
+                            <div class="match-percentage">95% Match</div>
+                        </div>
+                        <div class="company-name">Google</div>
+                        <div class="company-location">
+                            <i class="fas fa-map-marker-alt"></i> Mountain View, CA • Remote Possible
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Figma</span>
+                            <span class="skill-tag">UX Research</span>
+                            <span class="skill-tag">Prototyping</span>
+                            <span class="skill-tag">User Testing</span>
+                        </div>
+                        <div class="match-actions">
+                            <button class="btn-primary" onclick="window.location.href='company-profile.html'">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="btn-secondary">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Company Match 2 -->
+                    <div class="company-match">
+                        <div class="match-header">
+                            <div class="company-logo">M</div>
+                            <div class="match-percentage">88% Match</div>
+                        </div>
+                        <div class="company-name">Microsoft</div>
+                        <div class="company-location">
+                            <i class="fas fa-map-marker-alt"></i> Redmond, WA • Hybrid
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Design Systems</span>
+                            <span class="skill-tag">Figma</span>
+                            <span class="skill-tag">Accessibility</span>
+                            <span class="skill-tag">Collaboration</span>
+                        </div>
+                        <div class="match-actions">
+                            <button class="btn-primary" onclick="window.location.href='company-profile.html'">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="btn-secondary">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Company Match 3 -->
+                    <div class="company-match">
+                        <div class="match-header">
+                            <div class="company-logo">A</div>
+                            <div class="match-percentage">82% Match</div>
+                        </div>
+                        <div class="company-name">Apple</div>
+                        <div class="company-location">
+                            <i class="fas fa-map-marker-alt"></i> Cupertino, CA • On-site
+                        </div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">iOS Design</span>
+                            <span class="skill-tag">HIG</span>
+                            <span class="skill-tag">Prototyping</span>
+                            <span class="skill-tag">Visual Design</span>
+                        </div>
+                        <div class="match-actions">
+                            <button class="btn-primary" onclick="window.location.href='company-profile.html'">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="btn-secondary">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="activity-feed">
+                <div class="section-header">
+                    <h2 class="section-title">Recent Community Activity</h2>
+                    <a href="consultancy.html" class="view-all">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feed-items">
+                    <!-- Activity Item 1 -->
+                    <div class="feed-item">
+                        <div class="feed-avatar">👤</div>
+                        <div class="feed-content">
+                            <div class="feed-text">
+                                <strong>Sarah M.</strong> posted in <strong>Consultancy</strong>: "Rejected at Google after 5 rounds - any insights on hiring committee?"
+                            </div>
+                            <div class="feed-time">2 hours ago • 24 comments</div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Item 2 -->
+                    <div class="feed-item">
+                        <div class="feed-avatar">👤</div>
+                        <div class="feed-content">
+                            <div class="feed-text">
+                                <strong>Anonymous</strong> shared in <strong>Gossip</strong>: "The CEO just announced unlimited PTA starting next quarter!"
+                            </div>
+                            <div class="feed-time">4 hours ago • 45 comments</div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Item 3 -->
+                    <div class="feed-item">
+                        <div class="feed-avatar">👤</div>
+                        <div class="feed-content">
+                            <div class="feed-text">
+                                <strong>Mike R.</strong> posted in <strong>Consultancy</strong>: "Amazon leadership principles interview - how to prepare better?"
+                            </div>
+                            <div class="feed-time">6 hours ago • 18 comments</div>
+                        </div>
+                    </div>
+
+                    <!-- Activity Item 4 -->
+                    <div class="feed-item">
+                        <div class="feed-avatar">👤</div>
+                        <div class="feed-content">
+                            <div class="feed-text">
+                                <strong>Anonymous</strong> shared in <strong>Gossip</strong>: "Our team just got approval for 4-day work week experiment!"
+                            </div>
+                            <div class="feed-time">1 day ago • 89 comments</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const cursorFollower = document.querySelector('.cursor-follower');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                cursorFollower.style.left = e.clientX + 'px';
+                cursorFollower.style.top = e.clientY + 'px';
+            }, 100);
+        });
+        
+        // Add hover effect to interactive elements
+        const interactiveElements = document.querySelectorAll('button, .nav-item, .action-btn, .company-match, .view-all, .feed-item');
+        
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.classList.add('hover');
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                cursor.classList.remove('hover');
+            });
+        });
+
+        // Animated counter for stats
+        function animateCounter(element, target, duration = 2000) {
+            let start = 0;
+            const increment = target / (duration / 16);
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    element.textContent = target + (element.textContent.includes('%') ? '%' : '');
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(start) + (element.textContent.includes('%') ? '%' : '');
+                }
+            }, 16);
+        }
+
+        // Start counter animations when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.textContent);
+                animateCounter(stat, target);
+            });
+
+            // Add staggered animation to company cards
+            const companyCards = document.querySelectorAll('.company-match');
+            companyCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            // Add staggered animation to feed items
+            const feedItems = document.querySelectorAll('.feed-item');
+            feedItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+
+        // Magnetic effect for company cards
+        const companyCards = document.querySelectorAll('.company-match');
+        
+        companyCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const deltaX = (x - centerX) / centerX * 10;
+                const deltaY = (y - centerY) / centerY * 10;
+                
+                card.style.transform = `translateY(-8px) rotateX(${deltaY/2}deg) rotateY(${deltaX/2}deg)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0) rotateX(0) rotateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
